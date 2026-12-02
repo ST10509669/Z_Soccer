@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Meet the players and team at your local soccer court.">
+    <title>Home |Zaza Soccer</title>
+    <style>
+        :root {
+            --ink: #f5f7ef;
+            --muted: #b6c4b8;
+            --green: #a7ef4b;
+            --green-dark: #70b72c;
+            --purple: #c3a5ff;
+            --gold: #f5cb6b;
+            --purple-line: rgba(195, 165, 255, 0.38);
+            --gold-line: rgba(245, 203, 107, 0.4);
+            --surface: #14251d;
+            --panel: #1b3025;
+            --line: rgba(255, 255, 255, 0.13);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 82px;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--surface);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            width: min(1120px, calc(100% - 40px));
+            margin-inline: auto;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            border-bottom: 1px solid var(--line);
+            background: rgba(20, 37, 29, 0.94);
+            backdrop-filter: blur(12px);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 74px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--green);
+            color: var(--surface);
+            font-size: 20px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 34px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .nav-links a:hover,
+        .nav-links a:focus-visible {
+            color: var(--green);
+        }
+
+        .hero {
+            position: relative;
+            isolation: isolate;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 48px;
+            min-height: max(100vh, 590px);
+            padding-block: 74px;
+        }
+
+        .hero::before {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            z-index: -1;
+            width: 100vw;
+            transform: translateX(-50%);
+            background:
+                linear-gradient(90deg, rgba(20, 37, 29, 0.94) 0%, rgba(20, 37, 29, 0.78) 46%, rgba(20, 37, 29, 0.48) 100%),
+                linear-gradient(0deg, var(--surface) 0%, rgba(20, 37, 29, 0.1) 62%, rgba(20, 37, 29, 0.12) 100%),
+                url("Zaza.jpg") center 0% / cover no-repeat;
+            content: "";
+        }
+
+        .eyebrow {
+            margin: 0 0 18px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: clamp(54px, 8vw, 88px);
+            line-height: 0.95;
+            letter-spacing: -0.07em;
+        }
+
+        h1::after {
+            display: block;
+            width: 42px;
+            height: 3px;
+            margin-top: 14px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--purple) 0 24px, var(--gold) 24px 42px);
+            content: "";
+        }
+
+        .hero-copy > p:not(.eyebrow) {
+            max-width: 470px;
+            margin-bottom: 28px;
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.7;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            border-radius: 6px;
+            background: var(--green);
+            color: #172315;
+            font-size: 14px;
+            font-weight: 800;
+            transition: background 160ms ease, transform 160ms ease;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            background: #c1ff7c;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .button.secondary {
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--ink);
+        }
+
+        .button.secondary:hover {
+            background: var(--panel);
+        }
+
+        .pitch {
+            position: relative;
+            display: grid;
+            min-height: 330px;
+            transform: translateY(70px);
+            overflow: hidden;
+            place-items: center;
+            border: 2px solid rgba(255, 255, 255, 0.72);
+            border-radius: 14px;
+            background: repeating-linear-gradient(
+                90deg,
+                #398947 0,
+                #398947 16.66%,
+                #327b40 16.66%,
+                #327b40 33.33%
+            );
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+        }
+
+        .pitch::before {
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            content: "";
+        }
+
+        .halfway {
+            position: absolute;
+            top: 12px;
+            bottom: 12px;
+            left: 50%;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.65);
+        }
+
+        .center-circle {
+            position: absolute;
+            width: 112px;
+            aspect-ratio: 1;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 50%;
+        }
+
+        .penalty-area {
+            position: absolute;
+            top: 29%;
+            bottom: 29%;
+            left: 12px;
+            width: 16%;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-left: 0;
+        }
+
+        .penalty-area.right {
+            right: 12px;
+            left: auto;
+            border-right: 0;
+            border-left: 1px solid rgba(255, 255, 255, 0.65);
+        }
+
+        .ball {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            width: 68px;
+            aspect-ratio: 1;
+            place-items: center;
+            border: 4px solid rgba(0, 0, 0, 0.12);
+            border-radius: 50%;
+            background: #fff;
+            color: #172315;
+            font-size: 36px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .section {
+            padding: 84px 0 92px;
+        }
+
+        .players-section {
+            background: #0f1d16;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        h2 {
+            margin-bottom: 0;
+            font-size: clamp(40px, 6vw, 60px);
+            letter-spacing: -0.06em;
+        }
+
+        .section-heading p {
+            max-width: 390px;
+            margin-bottom: 4px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .player-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .player-card {
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+        }
+
+        .player-card:nth-child(3n + 2) { border-color: var(--purple-line); }
+        .player-card:nth-child(3n) { border-color: var(--gold-line); }
+
+        .player-number {
+            display: grid;
+            width: 46px;
+            height: 46px;
+            margin-bottom: 28px;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--green);
+            color: #172315;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .player-card:nth-child(3n + 2) .player-number { background: var(--purple); color: #251b3b; }
+        .player-card:nth-child(3n) .player-number { background: var(--gold); color: #3a2a00; }
+
+        .player-card h3 {
+            margin-bottom: 6px;
+            font-size: 21px;
+        }
+
+        .player-card p {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .team-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 48px;
+        }
+
+        .team-content > p {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .team-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .detail {
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+        }
+
+        .detail strong {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--green);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .detail span {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        footer {
+            padding: 24px 0;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        @media (max-width: 760px) {
+            .hero,
+            .team-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                gap: 36px;
+                padding-block: 56px;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .pitch {
+                min-height: 300px;
+            }
+
+            .player-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading {
+                align-items: start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                width: min(100% - 28px, 1120px);
+            }
+
+            nav {
+                min-height: 66px;
+            }
+
+            .brand {
+                gap: 7px;
+                font-size: 12px;
+            }
+
+            .brand-mark {
+                width: 30px;
+                height: 30px;
+            }
+
+            .nav-links {
+                gap: 14px;
+                font-size: 12px;
+            }
+
+            .team-details {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container" aria-label="Main navigation">
+            <a class="brand" href="#home">
+                <span class="brand-mark" aria-hidden="true">Z</span>
+                Zaza Soccer
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="players.html">Players</a>
+                <a href="team.html">Team</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="container hero" id="home">
+            <div class="hero-copy">
+                <p class="eyebrow">Your local soccer court</p>
+                <h1>Home</h1>
+                <p>Welcome to the home of Zaza Traders Soccer. Here you can add new players and make fair teams for your next match.</p>
+                <div class="hero-actions">
+                    <a class="button" href="players.html">Manage players</a>
+                    <a class="button secondary" href="team.html">Build a team</a>
+                </div>
+            </div>
+            <div class="pitch" role="img" aria-label="Illustration of a green five-a-side soccer court">
+                <span class="halfway"></span>
+                <span class="center-circle"></span>
+                <span class="penalty-area"></span>
+                <span class="penalty-area right"></span>
+                <span class="ball" aria-hidden="true">⚽</span>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container footer-inner">
+            <span>&copy; 2026 Zaza Traders Soccer</span>
+            <span>See you on the pitch.</span>
+        </div>
+    </footer>
+</body>
+</html>

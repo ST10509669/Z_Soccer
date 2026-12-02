@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create and manage soccer teams from your saved players.">
+    <title>Team | Zaza Soccer</title>
+    <style>
+        :root {
+            --ink: #f5f7ef;
+            --muted: #b6c4b8;
+            --green: #a7ef4b;
+            --purple: #c3a5ff;
+            --gold: #f5cb6b;
+            --purple-line: rgba(195, 165, 255, 0.38);
+            --gold-line: rgba(245, 203, 107, 0.4);
+            --surface: #14251d;
+            --panel: #1b3025;
+            --line: rgba(255, 255, 255, 0.13);
+            --danger: #ff9a8b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--surface);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .container {
+            width: min(900px, calc(100% - 40px));
+            margin-inline: auto;
+        }
+
+        header {
+            border-bottom: 1px solid var(--line);
+            background: #14251d;
+        }
+
+        nav {
+            display: flex;
+            min-height: 72px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand { font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
+        .nav-links { display: flex; gap: 24px; color: var(--muted); font-size: 14px; font-weight: 700; }
+        .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--green); }
+
+        main { padding-block: 64px 90px; }
+        .eyebrow { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+        h1 { margin: 10px 0; font-size: clamp(42px, 7vw, 64px); letter-spacing: -0.06em; }
+        h1::after {
+            display: block;
+            width: 42px;
+            height: 3px;
+            margin-top: 14px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--purple) 0 24px, var(--gold) 24px 42px);
+            content: "";
+        }
+        .intro { max-width: 600px; margin: 0 0 32px; color: var(--muted); line-height: 1.65; }
+
+        .panel {
+            margin-bottom: 30px;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+        }
+
+        h2 { margin: 0 0 18px; font-size: 22px; }
+        label { display: grid; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+
+        input:focus { outline: 2px solid var(--green); outline-offset: 2px; }
+
+        fieldset {
+            margin: 0 0 20px;
+            padding: 0;
+            border: 0;
+        }
+
+        legend { margin-bottom: 12px; color: var(--ink); font-size: 16px; font-weight: 800; }
+        .player-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .selection-count { margin: 0 0 14px; color: var(--muted); font-size: 14px; font-weight: 700; }
+
+        .player-option {
+            display: flex;
+            min-height: 52px;
+            align-items: center;
+            gap: 11px;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: #162a20;
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        .player-option:nth-child(3n + 2) { border-color: var(--purple-line); }
+        .player-option:nth-child(3n) { border-color: var(--gold-line); }
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); }
+
+        button {
+            min-height: 46px;
+            padding: 0 17px;
+            border: 0;
+            border-radius: 6px;
+            background: var(--green);
+            color: #172315;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 800;
+        }
+
+        button:hover { filter: brightness(1.08); }
+        button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+        .message { min-height: 22px; margin: 14px 0 0; color: var(--green); font-size: 14px; }
+        .message.error { color: var(--danger); }
+        .empty { color: var(--muted); line-height: 1.6; }
+        .empty a { color: var(--green); text-decoration: underline; }
+        .teams-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+        .team-card {
+            min-width: 0;
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+        }
+
+        .team-card:first-child { border-color: var(--purple-line); }
+        .team-card:last-child { border-color: var(--gold-line); }
+        .team-card h3 { margin: 0; font-size: 20px; }
+        .team-members { margin: 15px 0 0; padding-left: 20px; color: var(--muted); line-height: 1.8; }
+        footer { padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+
+        @media (max-width: 640px) {
+            .container { width: min(100% - 28px, 900px); }
+            nav { align-items: flex-start; flex-direction: column; justify-content: center; padding-block: 14px; }
+            .nav-links { gap: 18px; }
+            .player-options { grid-template-columns: 1fr; }
+            .teams-list { grid-template-columns: 1fr; }
+            .panel { padding: 18px; }
+            main { padding-top: 44px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container" aria-label="Main navigation">
+            <a class="brand" href="index.html">Zaza Soccer</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="players.html">Players</a>
+                <a href="team.html" aria-current="page">Team</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <p class="eyebrow">Build your lineup</p>
+        <h1>Team</h1>
+        <p class="intro">Choose players from your saved roster to generate two teams. Players are shared with the Players page in this browser.</p>
+
+        <section class="panel" aria-labelledby="generate-teams-heading">
+            <h2 id="generate-teams-heading">Generate two teams</h2>
+            <form id="team-form">
+                <fieldset>
+                    <legend>Select players</legend>
+                    <div class="player-options" id="player-options"></div>
+                </fieldset>
+                <p class="selection-count" id="selected-player-count" role="status" aria-live="polite">0 players selected</p>
+                <button id="generate-teams-button" type="submit">Generate teams</button>
+            </form>
+            <p class="message" id="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section id="generated-teams-section" aria-labelledby="generated-teams-heading" hidden>
+            <h2 id="generated-teams-heading">Generated teams</h2>
+            <div class="teams-list" id="teams-list"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">Zaza Traders Soccer</div>
+    </footer>
+
+    <script>
+        const PLAYERS_KEY = "fiveAsidePlayers";
+        const form = document.getElementById("team-form");
+        const playerOptions = document.getElementById("player-options");
+        const teamsList = document.getElementById("teams-list");
+        const generatedTeamsSection = document.getElementById("generated-teams-section");
+        const selectedPlayerCount = document.getElementById("selected-player-count");
+        const statusMessage = document.getElementById("status");
+        const generateTeamsButton = document.getElementById("generate-teams-button");
+        let players = [];
+
+        function setStatus(message, isError) {
+            statusMessage.textContent = message;
+            statusMessage.classList.toggle("error", Boolean(isError));
+        }
+
+        function comparePlayersByName(first, second) {
+            return first.name.localeCompare(second.name, undefined, { sensitivity: "base" });
+        }
+
+        function updateSelectedPlayerCount() {
+            const count = playerOptions.querySelectorAll('input[name="players"]:checked').length;
+            selectedPlayerCount.textContent = count + (count === 1 ? " player selected" : " players selected");
+        }
+
+        function renderPlayerOptions() {
+            playerOptions.replaceChildren();
+
+            if (players.length === 0) {
+                const message = document.createElement("p");
+                message.className = "empty";
+                message.append("No players found. Add players on the ");
+                const playersLink = document.createElement("a");
+                playersLink.href = "players.html";
+                playersLink.textContent = "Players page";
+                message.append(playersLink, " first.");
+                playerOptions.append(message);
+                generateTeamsButton.disabled = true;
+                return;
+            }
+
+            generateTeamsButton.disabled = false;
+            players.slice().sort(comparePlayersByName).forEach(function (player, index) {
+                const label = document.createElement("label");
+                label.className = "player-option";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.name = "players";
+                checkbox.value = player.id;
+                checkbox.id = "player-choice-" + index;
+
+                const name = document.createElement("span");
+                name.textContent = Number.isInteger(player.rating) && player.rating >= 1 && player.rating <= 5
+                    ? player.name + " — Rating: " + player.rating + " / 5"
+                    : player.name;
+
+                label.htmlFor = checkbox.id;
+                label.append(checkbox, name);
+                playerOptions.append(label);
+            });
+        }
+
+        playerOptions.addEventListener("change", updateSelectedPlayerCount);
+
+        function getPlayerRating(player) {
+            return Number.isFinite(player.rating) ? player.rating : 0;
+        }
+
+        function formatRatingTotal(total) {
+            return Number(total.toFixed(2)).toString();
+        }
+
+        function balanceTeams(selectedPlayers) {
+            const totalRating = selectedPlayers.reduce(function (total, player) {
+                return total + getPlayerRating(player);
+            }, 0);
+            const teamOneSize = Math.ceil(selectedPlayers.length / 2);
+            const candidates = selectedPlayers.map(function (player, index) {
+                return { player: player, index: index, rating: getPlayerRating(player) };
+            }).sort(function (first, second) {
+                return second.rating - first.rating;
+            });
+            const greedyTeamOne = new Set();
+            let greedyTeamOneRating = 0;
+            let greedyTeamTwoRating = 0;
+            let greedyTeamOneCount = 0;
+            let processedCount = 0;
+
+            candidates.forEach(function (candidate) {
+                const teamOneIsFull = greedyTeamOneCount === teamOneSize;
+                const teamTwoIsFull = processedCount - greedyTeamOneCount
+                    === selectedPlayers.length - teamOneSize;
+                if (!teamOneIsFull && (teamTwoIsFull || greedyTeamOneRating <= greedyTeamTwoRating)) {
+                    greedyTeamOne.add(candidate.index);
+                    greedyTeamOneRating += candidate.rating;
+                    greedyTeamOneCount += 1;
+                } else {
+                    greedyTeamTwoRating += candidate.rating;
+                }
+                processedCount += 1;
+            });
+
+            let bestTeamOne = greedyTeamOne;
+            let bestDifference = Math.abs(greedyTeamOneRating - greedyTeamTwoRating);
+            if (bestDifference > 0) {
+                const currentTeamOne = new Set();
+
+                function search(index, slotsRemaining, teamOneRating) {
+                    if (slotsRemaining === 0) {
+                        const difference = Math.abs(totalRating - 2 * teamOneRating);
+                        if (difference < bestDifference) {
+                            bestDifference = difference;
+                            bestTeamOne = new Set(currentTeamOne);
+                        }
+                        return;
+                    }
+
+                    if (candidates.length - index < slotsRemaining) {
+                        return;
+                    }
+
+                    let minimumPossible = 0;
+                    for (let offset = 0; offset < slotsRemaining; offset += 1) {
+                        minimumPossible += candidates[candidates.length - 1 - offset].rating;
+                    }
+                    let maximumPossible = 0;
+                    for (let offset = 0; offset < slotsRemaining; offset += 1) {
+                        maximumPossible += candidates[index + offset].rating;
+                    }
+
+                    const minimumTotal = teamOneRating + minimumPossible;
+                    const maximumTotal = teamOneRating + maximumPossible;
+                    let closestPossibleDifference = 0;
+                    if (totalRating / 2 < minimumTotal) {
+                        closestPossibleDifference = 2 * (minimumTotal - totalRating / 2);
+                    } else if (totalRating / 2 > maximumTotal) {
+                        closestPossibleDifference = 2 * (totalRating / 2 - maximumTotal);
+                    }
+                    if (closestPossibleDifference >= bestDifference) {
+                        return;
+                    }
+
+                    currentTeamOne.add(candidates[index].index);
+                    search(index + 1, slotsRemaining - 1, teamOneRating + candidates[index].rating);
+                    currentTeamOne.delete(candidates[index].index);
+                    search(index + 1, slotsRemaining, teamOneRating);
+                }
+
+                search(0, teamOneSize, 0);
+            }
+
+            const teamOne = [];
+            const teamTwo = [];
+            selectedPlayers.forEach(function (player, index) {
+                (bestTeamOne.has(index) ? teamOne : teamTwo).push(player);
+            });
+            return [teamOne, teamTwo];
+        }
+
+        function renderTeams(teamOne, teamTwo) {
+            teamsList.replaceChildren();
+
+            [teamOne, teamTwo].forEach(function (team, index) {
+                const card = document.createElement("article");
+                card.className = "team-card";
+
+                const heading = document.createElement("h3");
+                heading.textContent = "Team " + (index + 1) + " (" + team.length + " "
+                    + (team.length === 1 ? "player" : "players") + ") — Rating total: "
+                    + formatRatingTotal(team.reduce(function (total, player) {
+                        return total + getPlayerRating(player);
+                    }, 0));
+
+                const members = document.createElement("ul");
+                members.className = "team-members";
+                team.slice().sort(comparePlayersByName).forEach(function (player) {
+                    const member = document.createElement("li");
+                    member.textContent = Number.isInteger(player.rating) && player.rating >= 1 && player.rating <= 5
+                        ? player.name + " — Rating: " + player.rating + " / 5"
+                        : player.name;
+                    members.append(member);
+                });
+
+                if (team.length === 0) {
+                    const member = document.createElement("li");
+                    member.textContent = "No players";
+                    members.append(member);
+                }
+
+                card.append(heading, members);
+                teamsList.append(card);
+            });
+
+            generatedTeamsSection.hidden = false;
+        }
+
+        try {
+            const savedPlayers = localStorage.getItem(PLAYERS_KEY);
+            players = savedPlayers === null ? [] : JSON.parse(savedPlayers);
+
+            if (!Array.isArray(players)) {
+                throw new Error("Saved player data is not a list.");
+            }
+
+            renderPlayerOptions();
+            updateSelectedPlayerCount();
+        } catch (error) {
+            setStatus("Could not load players from this browser: " + error.message, true);
+            generateTeamsButton.disabled = true;
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const selectedIds = Array.from(form.querySelectorAll('input[name="players"]:checked'))
+                .map(function (checkbox) {
+                    return checkbox.value;
+                });
+
+            if (selectedIds.length === 0) {
+                setStatus("Select at least one player to generate teams.", true);
+                return;
+            }
+
+            const selectedPlayers = players.filter(function (player) {
+                return selectedIds.includes(player.id);
+            });
+
+            if (selectedPlayers.length !== selectedIds.length) {
+                setStatus("One or more selected players are no longer available. Reload the page and try again.", true);
+                return;
+            }
+
+            for (let index = selectedPlayers.length - 1; index > 0; index -= 1) {
+                const randomIndex = Math.floor(Math.random() * (index + 1));
+                const player = selectedPlayers[index];
+                selectedPlayers[index] = selectedPlayers[randomIndex];
+                selectedPlayers[randomIndex] = player;
+            }
+
+            const teams = balanceTeams(selectedPlayers);
+            renderTeams(teams[0], teams[1]);
+            setStatus("Two teams generated.", false);
+        });
+    </script>
+</body>
+</html>

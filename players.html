@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Add, view, and remove players for your soccer court.">
+    <title>Players | Zaza Soccer</title>
+    <style>
+        :root {
+            --ink: #f5f7ef;
+            --muted: #b6c4b8;
+            --green: #a7ef4b;
+            --purple: #c3a5ff;
+            --gold: #f5cb6b;
+            --purple-line: rgba(195, 165, 255, 0.38);
+            --gold-line: rgba(245, 203, 107, 0.4);
+            --surface: #14251d;
+            --panel: #1b3025;
+            --line: rgba(255, 255, 255, 0.13);
+            --danger: #ff9a8b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--surface);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        .container {
+            width: min(900px, calc(100% - 40px));
+            margin-inline: auto;
+        }
+
+        header {
+            border-bottom: 1px solid var(--line);
+            background: #14251d;
+        }
+
+        nav {
+            display: flex;
+            min-height: 72px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand { font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
+        .nav-links { display: flex; gap: 24px; color: var(--muted); font-size: 14px; font-weight: 700; }
+        .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--green); }
+
+        main { padding-block: 64px 90px; }
+        .eyebrow { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
+        h1 { margin: 10px 0; font-size: clamp(42px, 7vw, 64px); letter-spacing: -0.06em; }
+        h1::after {
+            display: block;
+            width: 42px;
+            height: 3px;
+            margin-top: 14px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--purple) 0 24px, var(--gold) 24px 42px);
+            content: "";
+        }
+        .intro { max-width: 600px; margin: 0 0 32px; color: var(--muted); line-height: 1.65; }
+
+        .panel {
+            margin-bottom: 28px;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--panel);
+        }
+
+        h2 { margin: 0 0 18px; font-size: 22px; }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            align-items: end;
+            gap: 14px;
+        }
+
+        label { display: grid; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+        .rating-field { position: relative; display: grid; gap: 8px; }
+        .rating-label { display: flex; align-items: center; gap: 8px; }
+        .rating-label label { display: block; }
+        input {
+            width: 100%;
+            min-height: 46px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: #102018;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        input:focus { outline: 2px solid var(--green); outline-offset: 2px; }
+
+        button {
+            min-height: 46px;
+            padding: 0 17px;
+            border: 0;
+            border-radius: 6px;
+            background: var(--green);
+            color: #172315;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 800;
+        }
+
+        button:hover { filter: brightness(1.08); }
+        button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+        .rating-help-button { width: 22px; min-height: 22px; padding: 0; border-radius: 50%; background: var(--purple); color: #251b3b; font-size: 12px; line-height: 22px; }
+        .rating-help {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            z-index: 2;
+            width: min(360px, calc(100vw - 60px));
+            padding: 12px;
+            border: 1px solid var(--purple-line);
+            border-radius: 6px;
+            background: #102018;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.55;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+        }
+        .rating-help p { margin: 0 0 6px; }
+        .rating-help p:last-child { margin-bottom: 0; }
+
+        .player-list { display: grid; gap: 10px; }
+        .player-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 15px 16px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: #162a20;
+        }
+
+        .player-row:nth-child(3n + 2) { border-color: var(--purple-line); }
+        .player-row:nth-child(3n) { border-color: var(--gold-line); }
+        .player-name { font-weight: 800; }
+        .player-rating { margin-top: 5px; color: var(--muted); font-size: 13px; }
+        .remove-button { min-height: 38px; background: transparent; color: var(--danger); border: 1px solid var(--line); }
+        .roster-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .sort-button { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+        .sort-button[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #172315; }
+        .message { min-height: 22px; margin: 14px 0 0; color: var(--green); font-size: 14px; }
+        .message.error { color: var(--danger); }
+        .empty { color: var(--muted); }
+        footer { padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+
+        @media (max-width: 640px) {
+            .container { width: min(100% - 28px, 900px); }
+            nav { align-items: flex-start; flex-direction: column; justify-content: center; padding-block: 14px; }
+            .nav-links { gap: 18px; }
+            form { grid-template-columns: 1fr; }
+            .panel { padding: 18px; }
+            main { padding-top: 44px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container" aria-label="Main navigation">
+            <a class="brand" href="index.html">Zaza Soccer</a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="players.html" aria-current="page">Players</a>
+                <a href="team.html">Team</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <p class="eyebrow">Manage your roster</p>
+        <h1>Players</h1>
+        <p class="intro">Add players here, or remove them when they leave. Your roster is saved in this browser and is used by the Team page.</p>
+
+        <section class="panel" aria-labelledby="add-player-heading">
+            <h2 id="add-player-heading">Add a player</h2>
+            <form id="player-form">
+                <label>
+                    Player name
+                    <input id="player-name" name="name" type="text" maxlength="60" autocomplete="off" required>
+                </label>
+                <div class="rating-field">
+                    <div class="rating-label">
+                        <label for="player-rating">Rating (1–5)</label>
+                        <button id="rating-help-button" class="rating-help-button" type="button" aria-label="Toggle rating guide" aria-expanded="false" aria-controls="rating-help">?</button>
+                    </div>
+                    <input id="player-rating" name="rating" type="number" min="1" max="5" step="1" required aria-describedby="rating-help">
+                    <div class="rating-help" id="rating-help" hidden>
+                        <p><strong>1 — Beginner:</strong> Filler player with limited experience. Not usually trusted in their position.</p>
+                        <p><strong>2 — Developing:</strong> Can be relied on in certain situations but lack consistency and composure.</p>
+                        <p><strong>3 — Intermediate:</strong> Skilled players who can be trusted in their role but often cannot pose threats themselves and are not as dangerous.</p>
+                        <p><strong>4 — Advanced:</strong> Strong in their roles and rarely make mistakes. Can be exhausting for opponents to play against these players.</p>
+                        <p><strong>5 — Elite:</strong> The best players who are consistent and influence the game. Can create many chances themselves and a team is centred around them.</p>
+                    </div>
+                </div>
+                <button type="submit">Add player</button>
+            </form>
+            <p class="message" id="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="roster-heading">
+            <h2 id="roster-heading">Current roster</h2>
+            <div class="roster-controls" aria-label="Sort players">
+                <button class="sort-button" id="sort-name-button" type="button" aria-controls="player-list" aria-pressed="false">Alphabetical</button>
+                <button class="sort-button" id="sort-rating-button" type="button" aria-controls="player-list" aria-pressed="true">Rating: high to low</button>
+            </div>
+            <div class="player-list" id="player-list"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">Zaza Traders Soccer</div>
+    </footer>
+
+    <script>
+        const PLAYERS_KEY = "fiveAsidePlayers";        
+        const form = document.getElementById("player-form");
+        const playerList = document.getElementById("player-list");
+        const sortNameButton = document.getElementById("sort-name-button");
+        const sortRatingButton = document.getElementById("sort-rating-button");
+        const statusMessage = document.getElementById("status");
+        const ratingHelpButton = document.getElementById("rating-help-button");
+        const ratingHelp = document.getElementById("rating-help");
+        let players = [];
+        let sortMode = "rating";
+
+        ratingHelpButton.addEventListener("click", function () {
+            const isExpanded = ratingHelpButton.getAttribute("aria-expanded") === "true";
+            ratingHelpButton.setAttribute("aria-expanded", String(!isExpanded));
+            ratingHelp.hidden = isExpanded;
+        });
+
+        function setStatus(message, isError) {
+            statusMessage.textContent = message;
+            statusMessage.classList.toggle("error", Boolean(isError));
+        }
+
+        function savePlayers() {
+            try {
+                localStorage.setItem(PLAYERS_KEY, JSON.stringify(players));
+                setStatus("Roster saved. The Team page can now use these players.", false);
+                return true;
+            } catch (error) {
+                setStatus("Could not save the roster in this browser: " + error.message, true);
+                return false;
+            }
+        }
+
+        function renderPlayers() {
+            playerList.replaceChildren();
+
+            if (players.length === 0) {
+                const emptyMessage = document.createElement("p");
+                emptyMessage.className = "empty";
+                emptyMessage.textContent = "No players yet. Add one using the form above.";
+                playerList.append(emptyMessage);
+                return;
+            }
+
+            const sortedPlayers = players.slice().sort(function (first, second) {
+                if (sortMode === "name") {
+                    return first.name.localeCompare(second.name, undefined, { sensitivity: "base" });
+                }
+
+                const firstRating = Number.isInteger(first.rating) && first.rating >= 1 && first.rating <= 5
+                    ? first.rating
+                    : 0;
+                const secondRating = Number.isInteger(second.rating) && second.rating >= 1 && second.rating <= 5
+                    ? second.rating
+                    : 0;
+                return secondRating - firstRating;
+            });
+
+            sortedPlayers.forEach(function (player) {
+                const row = document.createElement("article");
+                row.className = "player-row";
+
+                const details = document.createElement("div");
+                const name = document.createElement("div");
+                name.className = "player-name";
+                name.textContent = player.name;
+                details.append(name);
+
+                if (Number.isInteger(player.rating) && player.rating >= 1 && player.rating <= 5) {
+                    const rating = document.createElement("div");
+                    rating.className = "player-rating";
+                    rating.textContent = "Rating: " + player.rating + " / 5";
+                    details.append(rating);
+                }
+
+                const removeButton = document.createElement("button");
+                removeButton.className = "remove-button";
+                removeButton.type = "button";
+                removeButton.textContent = "Remove";
+                removeButton.setAttribute("aria-label", "Remove " + player.name);
+                removeButton.addEventListener("click", function () {
+                    players = players.filter(function (item) {
+                        return item.id !== player.id;
+                    });
+                    if (savePlayers()) {
+                        renderPlayers();
+                    }
+                });
+
+                row.append(details, removeButton);
+                playerList.append(row);
+            });
+        }
+
+        sortNameButton.addEventListener("click", function () {
+            sortMode = "name";
+            sortNameButton.setAttribute("aria-pressed", "true");
+            sortRatingButton.setAttribute("aria-pressed", "false");
+            renderPlayers();
+        });
+
+        sortRatingButton.addEventListener("click", function () {
+            sortMode = "rating";
+            sortNameButton.setAttribute("aria-pressed", "false");
+            sortRatingButton.setAttribute("aria-pressed", "true");
+            renderPlayers();
+        });
+
+        try {
+            const savedPlayers = localStorage.getItem(PLAYERS_KEY);
+            players = savedPlayers === null ? starterPlayers : JSON.parse(savedPlayers);
+            if (!Array.isArray(players)) {
+                throw new Error("Saved player data is not a list.");
+            }
+            if (savedPlayers === null) {
+                savePlayers();
+            }
+            renderPlayers();
+        } catch (error) {
+            setStatus("Could not load the roster from this browser: " + error.message, true);
+            form.querySelectorAll("input, button").forEach(function (control) {
+                control.disabled = true;
+            });
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const nameInput = document.getElementById("player-name");
+            const ratingInput = document.getElementById("player-rating");
+            const name = nameInput.value.trim();
+            const rating = ratingInput.valueAsNumber;
+
+            if (!name) {
+                setStatus("Enter a player name before adding them.", true);
+                nameInput.focus();
+                return;
+            }
+
+            if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+                setStatus("Enter a whole-number rating between 1 and 5.", true);
+                ratingInput.focus();
+                return;
+            }
+
+            players.push({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+                name: name,
+                rating: rating
+            });
+
+            if (savePlayers()) {
+                form.reset();
+                nameInput.focus();
+                renderPlayers();
+            }
+        });
+    </script>
+</body>
+</html>
