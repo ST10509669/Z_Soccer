@@ -228,7 +228,6 @@
 
     <script>
         const PLAYERS_KEY = "fiveAsidePlayers";
-        const starterPlayers = [];
         const form = document.getElementById("player-form");
         const playerList = document.getElementById("player-list");
         const sortNameButton = document.getElementById("sort-name-button");
@@ -338,7 +337,7 @@
 
         try {
             const savedPlayers = localStorage.getItem(PLAYERS_KEY);
-            players = savedPlayers === null ? starterPlayers : JSON.parse(savedPlayers);
+            players = savedPlayers === null ? [] : JSON.parse(savedPlayers);
             if (!Array.isArray(players)) {
                 throw new Error("Saved player data is not a list.");
             }
